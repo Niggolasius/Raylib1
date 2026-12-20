@@ -39,16 +39,24 @@ static class Gfx
         }
     }
 
-    public static void LoadFonts(string dir)
+    static Font LoadEmbeddedFont(string file, int size, int[] cp)
+    {
+        using var st = typeof(Gfx).Assembly.GetManifestResourceStream("fonts/" + file) ?? throw new FileNotFoundException("Embedded font missing", file);
+        var bytes = new byte[st.Length];
+        st.ReadExactly(bytes);
+        return LoadFontFromMemory(".ttf", bytes, size, cp, cp.Length);
+    }
+
+    public static void LoadFonts()
     {
         // ASCII plus the few typographic glyphs the UI uses (middle dot, times, dashes, arrow, bullet).
         var cps = new List<int>();
         for (int c = 32; c < 127; c++) cps.Add(c);
         cps.AddRange(new[] { 0xB7, 0xD7, 0x2013, 0x2014, 0x2192, 0x2022 });
         int[] cp = cps.ToArray();
-        Cond = LoadFontEx(Path.Combine(dir, "BarlowCondensed-SemiBold.ttf"), 64, cp, cp.Length);
-        Bold = LoadFontEx(Path.Combine(dir, "BarlowCondensed-Bold.ttf"), 96, cp, cp.Length);
-        Body = LoadFontEx(Path.Combine(dir, "Barlow-Medium.ttf"), 48, cp, cp.Length);
+        Cond = LoadEmbeddedFont("BarlowCondensed-SemiBold.ttf", 64, cp);
+        Bold = LoadEmbeddedFont("BarlowCondensed-Bold.ttf", 96, cp);
+        Body = LoadEmbeddedFont("Barlow-Medium.ttf", 48, cp);
         foreach (var f in new[] { Cond, Bold, Body }) SetTextureFilter(f.Texture, TextureFilter.Bilinear);
     }
 

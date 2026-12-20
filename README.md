@@ -37,6 +37,14 @@ Esc returns to the slice menu, F3 toggles the performance overlay, M toggles sou
 
 `--auto raid --shots <dir> --seconds 16` plays the slice by itself and saves three screenshots, which is how it is checked headless.
 
+## Windows .exe
+
+```
+dotnet publish src/Slices.Client -c Release -r win-x64 -o publish/win
+```
+
+Produces `publish/win/BattleSlices.exe`: one self-contained file (about 36 MB) with the .NET runtime, raylib and the fonts inside. It runs on a Windows PC without .NET installed. Without a console window, a crash is written to `crash.log` next to the .exe.
+
 ## Benchmark (headless, no window)
 
 ```

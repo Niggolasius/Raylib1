@@ -11,6 +11,14 @@ using static Slices.Client.Gfx;
 // Simulation runs at a fixed 60 Hz (Slices.Core, no Raylib); rendering is uncapped and interpolated.
 // Args: --vsync | --auto <slice> [--shots <dir>] [--seconds N]   (auto mode is for headless checks)
 // ---------------------------------------------------------------------------------------------
+// A double-clicked .exe has no console, so a crash would vanish silently: write it next to the .exe instead.
+AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+{
+    string text = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}\n{e.ExceptionObject}\n";
+    try { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "crash.log"), text); }
+    catch { try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "BattleSlices-crash.log"), text); } catch { } }
+};
+
 string? auto = null, shotDir = null; float autoSeconds = 12; bool vsync = false;
 for (int a = 0; a < args.Length; a++)
 {
@@ -25,7 +33,7 @@ InitWindow(1600, 900, "Battle direction slices");
 SetWindowMinSize(960, 600);
 SetExitKey(KeyboardKey.Null);
 SetTargetFPS(0);
-LoadFonts(Path.Combine(AppContext.BaseDirectory, "assets", "fonts"));
+LoadFonts();
 var audio = new Audio(); audio.Init();
 var ui = new Ui { Audio = audio };
 var sim = new Sim();
