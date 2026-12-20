@@ -23,6 +23,16 @@ sealed class WorldRenderer
     readonly byte[] qk = new byte[QM];
     readonly Color[] qc = new Color[QM], qc2 = new Color[QM];
     public int Particles => qn;
+    // read access for the 3D renderer
+    public int QN => qn;
+    public float[] QX => qx; public float[] QY => qy; public float[] QZ => qz; public float[] QS => qs; public float[] QA => qa; public float[] QL => ql;
+    public byte[] QK => qk; public Color[] QC => qc;
+    public Texture2D GroundTexture => ground.Texture;
+    /// <summary>In 3D the ground texture is sampled bottom-up, so decals are stamped mirrored.</summary>
+    public bool FlipY;
+    float worldH;
+    /// <summary>Events the HUD reacts to (ability ready, refused, loot picked up).</summary>
+    public readonly List<FxEvent> UiEvents = new(64);
 
     // ---- decals waiting to be stamped into the ground texture ----
     struct Stamp { public byte Kind; public float X, Y, S, A; public Color C, C2; }
@@ -30,7 +40,7 @@ sealed class WorldRenderer
 
     public void Reset(Sim sim, uint groundRgba)
     {
-        qn = 0; stamps.Clear();
+        qn = 0; stamps.Clear(); UiEvents.Clear(); worldH = sim.WH;
         if (hasGround) UnloadRenderTexture(ground);
         ground = LoadRenderTexture((int)sim.WW, (int)sim.WH); hasGround = true;
         SetTextureFilter(ground.Texture, TextureFilter.Bilinear);
@@ -107,6 +117,17 @@ sealed class WorldRenderer
                 case FxKind.Swing: if (vis) audio.Add(Audio.S.Swing, 1); break;
                 case FxKind.Ring: Part(e.X, e.Y, 0, 0, 0, e.A, e.B == 1 ? new Color(124, 192, 255, 130) : new Color(140, 200, 255, 230), 3); break;
                 case FxKind.Placed: Part(e.X, e.Y, 0, 0, 0, e.A, new Color(235, 220, 190, 150), 3); audio.Ui(true); break;
+                case FxKind.Shock:
+                    Part(e.X, e.Y, 0, 0, 0, e.A * 1.1f, new Color(255, 236, 200, 220), 3);
+                    Part(e.X, e.Y, 0, 0, 0, e.A * 0.7f, new Color(235, 220, 190, 160), 3);
+                    for (int q = 0; q < 28; q++) { float a = q / 28f * MathF.Tau; Part(e.X + MathF.Cos(a) * 14, e.Y + MathF.Sin(a) * 14, MathF.Cos(a) * Rnd(140, 260), MathF.Sin(a) * Rnd(140, 260), Rnd(60, 160), Rnd(2, 3.5f), C(0x6b604bff), 0); }
+                    stamps.Add(new Stamp { Kind = 3, X = e.X, Y = e.Y, S = e.A * 0.42f, C = new Color(20, 16, 12, 26) });
+                    for (int q = 0; q < 9; q++) stamps.Add(new Stamp { Kind = 4, X = e.X, Y = e.Y, S = e.A * Rnd(0.3f, 0.62f), A = q / 9f * MathF.Tau + Rnd(-0.25f, 0.25f), C = new Color(28, 22, 15, 80) });
+                    if (vis) audio.Add(Audio.S.Slam, e.B);
+                    break;
+                case FxKind.Pickup: audio.Add(e.B == 1 ? Audio.S.CoinGold : Audio.S.Coin, 1); UiEvents.Add(e); break;
+                case FxKind.Ready: audio.Add(Audio.S.Ready, 1); UiEvents.Add(e); break;
+                case FxKind.Denied: audio.Ui(false); UiEvents.Add(e); break;
             }
         }
         sim.Fx.Clear();
@@ -149,8 +170,10 @@ sealed class WorldRenderer
     {
         if (stamps.Count == 0) return;
         BeginTextureMode(ground);
-        foreach (var s in stamps)
+        foreach (var s0 in stamps)
         {
+            var s = s0;
+            if (FlipY) { s.Y = worldH - s.Y; s.A = -s.A; }
             switch (s.Kind)
             {
                 case 0: Rect(s.X - s.S / 2, s.Y - s.S / 2, s.S, s.S * .8f, A(s.C, .85f)); break;
@@ -159,7 +182,14 @@ sealed class WorldRenderer
                     Ellipse(s.X, s.Y, s.S * 1.25f, s.S * .7f, s.A, A(s.C, .9f), 14);
                     break;
                 case 2: Line(s.X, s.Y, s.X - MathF.Cos(s.A) * 5, s.Y - MathF.Sin(s.A) * 5, 1, s.C); break;
-                case 3: Ellipse(s.X, s.Y, s.S, s.S * .8f, 0, s.C, 20); break;
+                case 3: Ellipse(s.X, s.Y, s.S, FlipY ? s.S : s.S * .8f, 0, s.C, 24); break;
+                case 4:
+                    {   // ground crack: two jagged segments, thinning out
+                        float mx = s.X + MathF.Cos(s.A) * s.S * .5f, my = s.Y + MathF.Sin(s.A) * s.S * .5f, b = s.A + (((int)(s.X * 7 + s.S) & 1) == 0 ? .35f : -.35f);
+                        Line(s.X, s.Y, mx, my, 1.7f, s.C);
+                        Line(mx, my, mx + MathF.Cos(b) * s.S * .5f, my + MathF.Sin(b) * s.S * .5f, 1.1f, A(s.C, .7f));
+                        break;
+                    }
             }
         }
         EndTextureMode();

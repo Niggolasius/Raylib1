@@ -4,7 +4,7 @@ namespace Slices.Core;
 public static class UT
 {
     public const byte Zombie = 0, Runner = 1, Brute = 2, Infantry = 3, Archer = 4, Cavalry = 5,
-        Giant = 6, Warlord = 7, Warchief = 8, Spearman = 9;
+        Giant = 6, Warlord = 7, Warchief = 8, Spearman = 9, Captain = 10;
 }
 
 public sealed class UnitDef
@@ -28,6 +28,7 @@ public static class Defs
         new() { Name = "Warlord",  Hp = 900,  Spd = 138, Dmg = 55, Rng = 0,   Cd = 0.42f, R = 9,  Mass = 10,  Knock = 340, Aggro = 0 },
         new() { Name = "Warchief", Hp = 2600, Spd = 40,  Dmg = 60, Rng = 8,   Cd = 1.6f, R = 17,  Mass = 20,  Knock = 380, Aggro = 150, Aoe = 42 },
         new() { Name = "Spearmen", Hp = 85,   Spd = 46,  Dmg = 11, Rng = 9,   Cd = 0.9f, R = 5.5f, Mass = 1.6f, Knock = 90, Aggro = 70, AntiCavalry = true },
+        new() { Name = "Captain",  Hp = 700,  Spd = 46,  Dmg = 34, Rng = 6,   Cd = 1.4f, R = 11,  Mass = 8,   Knock = 300, Aggro = 140, Aoe = 28 },
     };
 }
 
@@ -41,7 +42,7 @@ public sealed class Building
     public float Cy => Y + H / 2;
 }
 
-public enum FxKind : byte { Hit, Heavy, Death, BldHit, BldDead, ArrowStuck, Slam, Bow, Swing, Ring, Placed }
+public enum FxKind : byte { Hit, Heavy, Death, BldHit, BldDead, ArrowStuck, Slam, Bow, Swing, Ring, Placed, Pickup, Shock, Ready, Denied }
 
 /// <summary>Feedback event emitted by the simulation; the client turns these into particles, decals and sound.</summary>
 public struct FxEvent

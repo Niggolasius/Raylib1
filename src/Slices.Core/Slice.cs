@@ -63,5 +63,5 @@ public abstract class Slice
     protected void End(bool win, string text) { if (Ended) return; Ended = true; Won = win; EndText = text; }
     protected float Rnd(float a, float b) => Sim.Rnd(a, b);
 
-    public static Slice[] All() => new Slice[] { new Colony(), new Command(), new Front(), new WarlordSlice() };
+    public static Slice[] All() => new Slice[] { new Raid(), new Colony(), new Command(), new Front(), new WarlordSlice() };
 }

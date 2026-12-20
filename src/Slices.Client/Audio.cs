@@ -9,7 +9,7 @@ namespace Slices.Client;
 /// </summary>
 sealed class Audio
 {
-    public enum S { Hit, HitCrowd, Heavy, Death, DeathCrowd, Thud, Bow, Swing, Slam, UiOk, UiNo, Count }
+    public enum S { Hit, HitCrowd, Heavy, Death, DeathCrowd, Thud, Bow, Swing, Slam, UiOk, UiNo, Coin, CoinGold, Ready, Count }
     const int Rate = 44100, Voices = 5;
     readonly Sound[][] snd = new Sound[(int)S.Count][];
     readonly int[] next = new int[(int)S.Count];
@@ -34,6 +34,9 @@ sealed class Audio
         Make(S.Slam, b => { Tone(b, 0, 80, 28, .35f, .8f); Noise(b, 0, 400, .6f, .3f, .4f, F.Low); });
         Make(S.UiOk, b => Tone(b, 0, 1400, 900, .05f, .12f, W.Tri));
         Make(S.UiNo, b => { Tone(b, 0, 220, 180, .07f, .18f, W.Sq); Tone(b, .08f, 180, 150, .08f, .14f, W.Sq); });
+        Make(S.Coin, b => { Tone(b, 0, 2100, 2050, .06f, .22f, W.Tri); Tone(b, .045f, 2800, 2750, .12f, .2f, W.Tri); });
+        Make(S.CoinGold, b => { Tone(b, 0, 1300, 1290, .1f, .25f, W.Tri); Tone(b, .05f, 1950, 1940, .16f, .22f, W.Tri); Tone(b, .1f, 2600, 2590, .22f, .16f, W.Sine); });
+        Make(S.Ready, b => { Tone(b, 0, 880, 880, .08f, .16f, W.Sine); Tone(b, .06f, 1320, 1320, .14f, .14f, W.Sine); });
     }
 
     public void Add(S s, float w) => pend[(int)s] += w;
@@ -58,6 +61,9 @@ sealed class Audio
             if ((c = pend[(int)S.Bow]) > 0) Play(S.Bow, Lg(c) * .6f, p());
             if (pend[(int)S.Swing] > 0) Play(S.Swing, .8f, p());
             if ((c = pend[(int)S.Slam]) > 0) Play(S.Slam, Lg(c), p());
+            if ((c = pend[(int)S.Coin]) > 0) Play(S.Coin, MathF.Min(1, .45f + .1f * c), 0.97f + MathF.Min(.3f, c * .03f));
+            if ((c = pend[(int)S.CoinGold]) > 0) Play(S.CoinGold, .8f, 1);
+            if (pend[(int)S.Ready] > 0) Play(S.Ready, .5f, 1);
         }
         Array.Clear(pend);
     }
