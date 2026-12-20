@@ -17,17 +17,17 @@ static class Gfx
         Blue = C(0x5aa9ffff), Red = C(0xe0524fff), Good = C(0x8fd16aff), Gold = C(0xe8c872ff), Weapon = C(0xd9d3c3ff), Bad = C(0xff7a66ff);
 
     public readonly struct UnitCol { public readonly Color Body, Dark, Blood; public UnitCol(uint b, uint d, uint bl) { Body = C(b); Dark = C(d); Blood = C(bl); } }
-    public static readonly UnitCol[,] Cols = new UnitCol[2, 10];
+    public static readonly UnitCol[,] Cols = new UnitCol[2, 11];
 
     static Gfx()
     {
-        for (int t = 0; t < 10; t++)
+        for (int t = 0; t < 11; t++)
         {
             Cols[0, t] = new(0x5aa9ffff, 0x1d3f66ff, 0x7a1a17ff);
             Cols[1, t] = new(0xe0524fff, 0x5c1716ff, 0x7a1a17ff);
         }
         Cols[0, 7] = new(0x7cc0ffff, 0x183a60ff, 0x7a1a17ff);
-        Cols[1, 8] = new(0xff6a4dff, 0x4e130cff, 0x7a1a17ff);
+        Cols[1, 8] = new(0xff6a4dff, 0x4e130cff, 0x7a1a17ff); Cols[1, 10] = new(0xc2382fff, 0x3e0f0cff, 0x7a1a17ff);
         Cols[1, 6] = new(0xd8443fff, 0x4e1514ff, 0x7a1a17ff); Cols[0, 6] = new(0x4b98f0ff, 0x18355aff, 0x7a1a17ff);
         Cols[0, 4] = new(0x7fbdffff, 0x26476dff, 0x7a1a17ff); Cols[1, 4] = new(0xf07b6bff, 0x5e1d17ff, 0x7a1a17ff);
         Cols[0, 5] = new(0x3e8ee6ff, 0x15324fff, 0x7a1a17ff); Cols[1, 5] = new(0xc93c39ff, 0x4a1210ff, 0x7a1a17ff);
@@ -41,9 +41,14 @@ static class Gfx
 
     public static void LoadFonts(string dir)
     {
-        Cond = LoadFontEx(Path.Combine(dir, "BarlowCondensed-SemiBold.ttf"), 64, null!, 0);
-        Bold = LoadFontEx(Path.Combine(dir, "BarlowCondensed-Bold.ttf"), 96, null!, 0);
-        Body = LoadFontEx(Path.Combine(dir, "Barlow-Medium.ttf"), 48, null!, 0);
+        // ASCII plus the few typographic glyphs the UI uses (middle dot, times, dashes, arrow, bullet).
+        var cps = new List<int>();
+        for (int c = 32; c < 127; c++) cps.Add(c);
+        cps.AddRange(new[] { 0xB7, 0xD7, 0x2013, 0x2014, 0x2192, 0x2022 });
+        int[] cp = cps.ToArray();
+        Cond = LoadFontEx(Path.Combine(dir, "BarlowCondensed-SemiBold.ttf"), 64, cp, cp.Length);
+        Bold = LoadFontEx(Path.Combine(dir, "BarlowCondensed-Bold.ttf"), 96, cp, cp.Length);
+        Body = LoadFontEx(Path.Combine(dir, "Barlow-Medium.ttf"), 48, cp, cp.Length);
         foreach (var f in new[] { Cond, Bold, Body }) SetTextureFilter(f.Texture, TextureFilter.Bilinear);
     }
 

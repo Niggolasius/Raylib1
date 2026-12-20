@@ -1,9 +1,10 @@
 # Battle direction slices
 
-Four tiny, playable top-down battle prototypes that share one simulation core. They exist to pick a game direction, not to ship.
+Tiny, playable battle prototypes that share one simulation core. They exist to pick a game direction, not to ship.
 
 | Slice | Core idea |
 |---|---|
+| **Warlord: Raids** (3D) | The chosen direction. Raid enemy camps as a warlord with four abilities, collect silver and gold, spend it in the war camp on troops and upgrades, then storm the Warchief's Hold. |
 | **Hold the Line** | Build walls and towers around a colony core, survive six zombie waves (They Are Billions style). |
 | **Field Command** | Select regiments, draw battle lines, flank with cavalry, break the enemy (Total War, top-down). |
 | **Push the Front** | Mine gold, buy squads, switch the whole army between defend, hold and attack (Stick War, top-down). |
@@ -19,6 +20,23 @@ dotnet run -c Release --project src/Slices.Client
 
 Esc returns to the slice menu, F3 toggles the performance overlay, M toggles sound. `--vsync` caps the frame rate to the monitor; without it the client runs uncapped.
 
+### Warlord: Raids controls
+
+| Input | Action |
+|---|---|
+| WASD | Move the warlord |
+| Mouse | Aim |
+| Left mouse | Cleave (wide sweep) |
+| Right mouse or Space | Dash |
+| Q | War Stomp (stuns and throws back everything around you) |
+| E | Whirlwind (spin attack while moving) |
+| 1 / 2 | Army follows you / army charges to the cursor |
+| Tab | War camp (only when no enemy is close) |
+| Wheel | Zoom from close-up to the whole battle |
+| V | Switch between angled 3D view and top-down view |
+
+`--auto raid --shots <dir> --seconds 16` plays the slice by itself and saves three screenshots, which is how it is checked headless.
+
 ## Benchmark (headless, no window)
 
 ```
@@ -32,6 +50,7 @@ Runs every slice and a stress battle (N against N units) for 20 s of game time a
 ```
 src/Slices.Core/     Simulation: units (struct of arrays), spatial grid, combat, flow field, slice rules. No Raylib.
 src/Slices.Client/   Raylib-cs 8.1 client: interpolated rendering, particles, ground decals, synthesized sound, spring UI.
+                     Renderer3D.cs draws the Raids slice in 3D with GPU instancing.
 tests/Slices.Bench/  Headless benchmark.
 ```
 
@@ -44,6 +63,8 @@ tests/Slices.Bench/  Headless benchmark.
 
 ## Known limits
 
-- Units are drawn as individual rlgl triangle fans. That is fine for a few thousand units but not the final approach; the real game needs GPU instancing.
+- The 2D slices draw units as individual rlgl triangle fans. The 3D Raids slice already uses GPU instancing (one `DrawMeshInstanced` call per mesh and colour), but its units are placeholder primitives, not real models.
+- The 3D view reuses the 2D simulation (x/y on the ground plane); height only exists in rendering (loot, particles, falling bodies).
+- The client still allocates a few KB per frame for HUD strings. The simulation allocates nothing.
 - The simulation is single-threaded. Arch ECS and multithreaded systems come with the chosen direction.
 - Fonts: Barlow and Barlow Condensed, SIL Open Font License (see `src/Slices.Client/assets/fonts/OFL.txt`).
