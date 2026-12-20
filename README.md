@@ -1,3 +1,28 @@
+# Arcane Delve (auto-ARPG prototype)
+
+An ARPG in the spirit of Path of Exile 2 where the mage plays by itself. The player is the strategist: skill gems, support gems,
+trigger gems (meta gems) and behaviour rules decide how the mage fights; the only button pressed during a run is the ultimate.
+
+```
+dotnet run -c Release --project src/Arpg.Client
+```
+
+Tab opens the gem editor (pauses the game), Space casts Starfall when charged, mouse wheel zooms, F3 shows the performance overlay, M mutes.
+
+- **Skills:** Spark (bouncing, erratic projectiles), Frost Bomb (chill pulses, big freeze buildup), Fireball (explodes, ignites), Comet (delayed huge cold hit).
+- **Supports (one copy per build):** Multiple Projectiles, Chain, Fork, Rapid Casting, Magnified Area, Pinpoint Critical, Shatterburst. Two sockets per skill; Jeweller's Orbs open a third.
+- **Triggers:** Cast on Critical and Cast on Freeze reserve Spirit, gain energy by enemy power, and cast the socketed spell when full (20% less damage, a trigger can't feed itself).
+- **Ailments:** Shock (+20% damage taken), Chill and Freeze with buildup (frozen enemies shatter and blast their neighbours), Ignite.
+- **Areas:** procedurally placed rooms and corridors in two biomes: a bright jungle temple and a dark crystal cave lit by the mage and the crystals. Packs with magic and rare monsters, a boss per area, rising tiers.
+- **Loot:** gold, gear by rarity with light pillars, support gems, uncut skill gems (level ups), Jeweller's Orbs.
+
+Headless check of the AI and simulation cost: `dotnet run -c Release --project tests/Arpg.Bench -- 6 300` (plays six areas without a window).
+Windows build: `dotnet publish src/Arpg.Client -c Release -r win-x64 -o publish/win` gives one self-contained `ArcaneDelve.exe`.
+
+Layout: `src/Arpg.Core` (simulation, no Raylib), `src/Arpg.Client` (Raylib-cs renderer, effects, HUD, gem editor), `tests/Arpg.Bench`.
+
+---
+
 # Battle direction slices
 
 Tiny, playable battle prototypes that share one simulation core. They exist to pick a game direction, not to ship.
